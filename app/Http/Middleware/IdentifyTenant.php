@@ -18,8 +18,6 @@ class IdentifyTenant
 
     public function handle(Request $request, Closure $next)
     {
-        file_put_contents(base_path('tenant_hit.txt'), date('Y-m-d H:i:s') . ' - URL: ' . $request->fullUrl() . ' - Params: ' . json_encode($request->route() ? $request->route()->parameters() : []) . "\n", FILE_APPEND);
-
         $organizer = null;
 
         // 1. PRIORITAS: Cek rute parameter (slug atau model) untuk halaman publik
