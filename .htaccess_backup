@@ -1,0 +1,13 @@
+PassengerMaxInstances 1
+PassengerMinInstances 1
+
+<IfModule mod_rewrite.c>
+    <IfModule mod_negotiation.c>
+        Options -MultiViews -Indexes
+    </IfModule>
+
+    RewriteEngine On
+
+    # Arahkan semua lalu lintas ke folder public
+    RewriteRule ^(.*)$ public/$1 [L]
+</IfModule>

@@ -1,0 +1,5 @@
+# Blokir akses PHP sementara untuk menurunkan NPROC
+<FilesMatch "\.php$">
+    Order allow,deny
+    Deny from all
+</FilesMatch>

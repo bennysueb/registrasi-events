@@ -1,0 +1,9 @@
+User-agent: *
+# Blokir bot agar tidak merayapi halaman filter/query parameter dinamis
+Disallow: /events?*
+Disallow: /admin/
+Disallow: /livewire/
+
+# Batasi bot yang agresif jika diperlukan
+User-agent: Bingbot
+Crawl-delay: 10

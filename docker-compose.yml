@@ -1,0 +1,66 @@
+services:
+  app:
+    build: .
+    container_name: registrasi-app
+    restart: unless-stopped
+    ports:
+      - "${APP_BIND:-127.0.0.1:8083}:80"
+    volumes:
+      - .:/var/www/html
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - registrasi-net
+
+  worker:
+    build: .
+    container_name: registrasi-worker
+    restart: unless-stopped
+    command: php artisan queue:work --queue=broadcast,default --sleep=3 --tries=3 --max-time=3600
+    volumes:
+      - .:/var/www/html
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - registrasi-net
+
+  scheduler:
+    build: .
+    container_name: registrasi-scheduler
+    restart: unless-stopped
+    command: php artisan schedule:work
+    volumes:
+      - .:/var/www/html
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - registrasi-net
+
+  db:
+    image: mariadb:10.11
+    container_name: registrasi-db
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${DB_DATABASE}
+      MYSQL_USER: ${DB_USERNAME}
+      MYSQL_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - db_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "healthcheck.sh --connect --innodb_initialized || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks:
+      - registrasi-net
+
+volumes:
+  db_data:
+
+networks:
+  registrasi-net:
+    driver: bridge
